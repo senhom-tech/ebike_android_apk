@@ -33,9 +33,39 @@ gh release create apk "RideLink.apk" --title "RideLink APK" --notes "最新安�
 
 3. 验证：下载地址能拿到新包
 
+## Gitee 用 OpenAPI 发布（可选，免网页手工）
+
+Gitee 侧同样可以用 API 上传，需要账号 `senhom-tech` 的私人令牌（`projects` 权限，向项目负责人索取；生成入口 <https://gitee.com/profile/personal_access_tokens>）。
+
+```powershell
+$env:GITEE_TOKEN = "<私人令牌>"
+
+# 1) 验证身份，应返回 login 为 senhom-tech
+curl.exe -s "https://gitee.com/api/v5/user?access_token=$env:GITEE_TOKEN"
+
+# 2) 查发行版数字 id
+curl.exe -s "https://gitee.com/api/v5/repos/senhom-tech/ebike_android_apk/releases?access_token=$env:GITEE_TOKEN"
+
+# 3) 首次创建发行版（tag 固定 apk，默认分支 master）
+curl.exe -s -X POST "https://gitee.com/api/v5/repos/senhom-tech/ebike_android_apk/releases" -F "access_token=$env:GITEE_TOKEN" -F "tag_name=apk" -F "name=RideLink APK" -F "target_commitish=master"
+
+# 4) 列出该发行版附件，取附件 id（当前发行版 id 为 1546429）
+curl.exe -s "https://gitee.com/api/v5/repos/senhom-tech/ebike_android_apk/releases/1546429/attach_files?access_token=$env:GITEE_TOKEN"
+
+# 5) 覆盖发布＝先删旧附件（返回 204），再传同名文件（返回 201），顺序不能反
+curl.exe -s -X DELETE "https://gitee.com/api/v5/repos/senhom-tech/ebike_android_apk/releases/1546429/attach_files/<附件id>?access_token=$env:GITEE_TOKEN"
+curl.exe -s -X POST "https://gitee.com/api/v5/repos/senhom-tech/ebike_android_apk/releases/1546429/attach_files" -F "access_token=$env:GITEE_TOKEN" -F "file=@RideLink.apk;filename=RideLink.apk"
+```
+
+要点：
+
+- 附件接口只认数字 `release_id`，把 tag 填进路径（如 `/releases/apk/attach_files`）会返回 404/500
+- 同名附件**不会覆盖**，会变成两个同名附件，固定地址可能取到新传的那个，所以覆盖发布必须「先删旧附件，再传同名文件」
+- 首次创建发行版时 Gitee 会自动附带 `apk.zip` / `apk.tar.gz` 源码包，属正常现象，不影响固定地址
+
 ## 镜像仓库
 
 - GitHub：<https://github.com/senhom-tech/ebike_android_apk>
 - Gitee：<https://gitee.com/senhom-tech/ebike_android_apk>
 
-两个仓库规则一致，仅下载域名与上传方式不同（GitHub 用 `gh` 命令，Gitee 用网页发行版）。
+两个仓库规则一致，仅下载域名与上传方式不同（GitHub 用 `gh` 命令，Gitee 用网页发行版或上面的 OpenAPI 方式）。
