@@ -1,10 +1,10 @@
 # ebike_android_apk
 
-RideLink Android 安装包发布仓库。仓库内只保留本说明文件，安装包不进仓库。
+RideLink Android 安装包发布仓库。仓库只对应**一个**部件：`RideLink.apk`，下载地址永久不变；仓库内只保留本说明文件，安装包不进仓库。
 
 ## 下载地址
 
-固定链接（**不含版本号，长期有效**，已用于设备仪表二维码）：
+固定链接（**不含版本号，永久不变**，已用于设备仪表二维码）：
 
 ```
 https://github.com/senhom-tech/ebike_android_apk/releases/download/apk/RideLink.apk
